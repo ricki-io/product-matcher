@@ -1,0 +1,7 @@
+StoreID,Code,SubCode,Title,SubTitle,CategoryTags,Attributes,Active
+20,C-7,L-XL,Nordvik Ridge Cap Bleu,L/XL,Caps,EAN=>2000000000015[|]#brand#=>Nordvik,1
+20,S-8,42,Nordvik Ridge Running Shoes,42,Shoes,EAN=>2000000000022[|]#brand#=>Nordvik[|]#color#=>Bleu,1
+30,S-8,42,Nordvik Summit Trail Shoes,42,Shoes,EAN=>2000000000022[|]#brand#=>Nordvik,1
+40,S-8,42,Nordvik Ridge Trail Shoes,42,Shoes,EAN=>2000000000022[|]#brand#=>Nordvik[|]#brand#=>Othermaker,1
+50,S-8,42,Nordvik Ridge Trail Shoes,42,Shoes,EAN=>2000000000022[|]#brand#=>Othermaker[|]#brand#=>Nordvik,1
+60,S-8,42,Nordvik Ridge Trail Shoes,42,Shoes,EAN=>2000000000022[|]#brand#=>Nordvik[|]#color#=>Red,1
