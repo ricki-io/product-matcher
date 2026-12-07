@@ -1,0 +1,23 @@
+{
+  "colours": {
+    "black": ["noir", "noire"], "white": ["blanc", "blanche"], "brown": ["marron", "brun", "brune"],
+    "green": ["vert", "verte"], "yellow": ["jaune"], "blue": ["bleu", "bleue", "marine"],
+    "red": ["rouge"], "grey": ["gris", "grise"], "pink": ["rose"],
+    "purple": ["violet", "violette"], "orange": ["orange"], "beige": ["beige"]
+  },
+  "product_types": {
+    "trousers": ["pantalon", "pantalons", "jeans"], "shorts": ["shorts", "bermuda", "bermudas"],
+    "top": ["maillot"], "shoe": ["chaussure", "chaussures", "baskets"],
+    "cap": ["casquette"], "socks": ["chaussettes"], "gloves": ["gants"], "ball": ["ballon"]
+  },
+  "age_groups": {
+    "child": ["enfant", "enfants", "junior", "juniors", "fille", "garçon", "bébé"],
+    "adult": ["adulte", "homme", "hommes", "femme", "femmes"]
+  },
+  "gender_labels": {"men": ["homme", "hommes", "garçon"], "women": ["femme", "femmes", "fille"]},
+  "descriptive": ["randonnée", "football", "tennis", "rugby", "musculation", "sport", "sports", "mode", "unisexe", "mixte", "manches", "courtes", "longues", "taille", "court", "courts"],
+  "unisex": ["mixte", "unisexe"],
+  "multicolour": ["multicolore", "assortis", "assorties", "multi"],
+  "colour_joiners": ["et"],
+  "stopwords": ["de", "du", "des", "la", "le", "les", "et", "en", "pour", "au", "aux", "un", "une", "avec", "sans", "sur", "par"]
+}

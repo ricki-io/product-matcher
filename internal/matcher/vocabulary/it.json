@@ -1,0 +1,10 @@
+{
+  "colours": {
+    "black": ["nero", "nera"], "white": ["bianco", "bianca"], "brown": ["marrone"],
+    "green": ["verde"], "yellow": ["giallo", "gialla"], "blue": ["blu"],
+    "red": ["rosso", "rossa"], "grey": ["grigio", "grigia"], "pink": ["rosa"],
+    "purple": ["viola"], "orange": ["arancione"], "beige": ["beige"]
+  },
+  "multicolour": ["multicolore"],
+  "colour_joiners": ["e"]
+}

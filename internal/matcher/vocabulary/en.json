@@ -1,0 +1,24 @@
+{
+  "colours": {
+    "black": ["black"], "white": ["white"], "brown": ["brown"],
+    "green": ["green"], "yellow": ["yellow"], "blue": ["blue", "navy"],
+    "red": ["red"], "grey": ["grey", "gray"], "pink": ["pink"],
+    "purple": ["purple"], "orange": ["orange"], "beige": ["beige"]
+  },
+  "product_types": {
+    "trousers": ["trousers", "jeans"], "shorts": ["shorts", "bermuda", "bermudas"],
+    "top": ["jersey", "shirt", "tshirt"], "shoe": ["sneakers", "shoe", "shoes"],
+    "cap": ["cap"], "socks": ["socks"], "gloves": ["gloves"], "ball": ["ball"]
+  },
+  "age_groups": {
+    "child": ["kid", "kids", "junior", "juniors", "boys", "girls"],
+    "adult": ["adult", "men", "women"]
+  },
+  "gender_labels": {"men": ["men", "mens", "boys"], "women": ["women", "womens", "girls"]},
+  "descriptive": ["running", "trail", "football", "tennis", "rugby", "sport", "sports", "unisex", "tee", "size", "mid", "gtx", "gore", "tex"],
+  "unisex": ["unisex"],
+  "multicolour": ["multicolour", "multicolor", "multicoloured", "multicolored", "assorted", "multi"],
+  "colour_joiners": ["and"],
+  "stopwords": ["the", "for", "and", "with", "of"],
+  "generic_brand_words": ["running", "sport", "sports", "the", "official", "store", "outdoor"]
+}
