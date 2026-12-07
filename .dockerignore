@@ -1,0 +1,7 @@
+.git
+*.db
+*.zip
+data/
+benchmark/*.csv
+matcher
+.env
