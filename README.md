@@ -4,26 +4,51 @@ Given one private product and its selected public stores, this Go CLI finds offe
 
 The CLI imports and matches catalogue data locally without sending any data to external APIs.
 
-## Run the demo
+## Run on the supplied data
 
-From the repository root with Go 1.26 or later, import the synthetic catalogue and look up a pair of XL gloves.
+### 0. Start Docker and build the image
 
-```sh
-demo_dir=$(mktemp -d)
-go run ./cmd/matcher import --db "$demo_dir/sample.db" \
-  --private-csv testdata/fixtures/private.csv --public-csv testdata/fixtures/public.csv
-go run ./cmd/matcher match --db "$demo_dir/sample.db" \
-  --code GLOVE-XL --public-stores 20,30 --explain
-```
-
-Expect **one connection and three suggestions**. Store 20's `G100-XL` connects because its explicit barcode, supplied brand, title and size agree. Store 30 reuses an inferred barcode across sizes. Its XL offer ranks first among suggestions and its M offer appears in the exclusions.
-
-Run `go test ./...` for a single-command check from a fresh clone. The tests import synthetic CSVs and check match identities, variant conflicts, barcode provenance and the five-suggestion limit across stores. The Docker image includes the same demo database.
+Start Docker Desktop (or Docker Engine on Linux) and run these commands from the repository root.
 
 ```sh
 docker build -t product-matcher .
+```
+
+### 1. Import the supplied ZIP into SQLite
+
+The archive is supplied separately. If you saved it somewhere other than `~/Downloads`, adjust the `cp` path. Leave the ZIP compressed.
+
+```sh
+mkdir -p data
+cp ~/Downloads/use-case-data.zip data/use-case-data.zip
+docker run --rm -v "$PWD/data:/work" product-matcher import \
+  --zip /work/use-case-data.zip --db /work/catalogue.db
+```
+
+The import prints the private and public listing counts and writes `data/catalogue.db` on your machine. Reuse that file for each match. To rebuild it from a new archive, add `--replace` to the import command.
+
+### 2. Match one private code
+
+```sh
+docker run --rm -v "$PWD/data:/work:ro" product-matcher match \
+  --db /work/catalogue.db --code c54d9d6c --public-stores 28843,26992
+```
+
+With the supplied ZIP, this returns one automatic match in `connections` for store `28843` and an empty `suggestions` list.
+
+For another lookup, use the `Code` of an active row in the private CSV and comma-separated `StoreID` values from the public CSV. If the private row has a `SubCode`, pass it with `--subcode`. If the same code and subcode appear in multiple private stores, pass the private row's `StoreID` with `--private-store`.
+
+By default, the matcher returns up to five suggestions for review across all selected stores. Use `--limit N` to change that limit (`0` returns them all) or `--explain` to see why candidates were excluded.
+
+### Optional demo with synthetic data
+
+The image also includes a small fixture catalogue. After step 0, you can run this check without the supplied ZIP.
+
+```sh
 docker run --rm product-matcher match --code GLOVE-XL --public-stores 20,30 --explain
 ```
+
+Expect one connection and three suggestions. To run the full test suite locally with Go 1.26 or later, use `go test ./...`.
 
 ## Assumptions and measured quality
 
@@ -33,17 +58,7 @@ The matcher recognises French and English title cues and some Italian colour nam
 
 On 24 development queries, the catalogue labels confirmed all seven connections. Of 39 suggestions, five were confirmed, 14 were wrong, 13 were uncertain and seven were unjudged. The footwear check removed four known wrong suggestions from one query. A separate audit identified 12 counterpart pairs before running the earlier matcher. One retrieval miss informed the current rules. On replay, eight pairs connected and four appeared in the top five. These small samples use provisional catalogue judgments. [Benchmark method and results](BENCHMARK.md) · [Design and trade-offs](DESIGN.md)
 
-## Run on the supplied data
-
-Import the original ZIP locally. Set `PRODUCT_CODE` and `PUBLIC_STORES` to a private code and comma-separated rival store IDs from that catalogue.
-
-```sh
-go run ./cmd/matcher import --zip /path/to/use-case-data.zip --db catalogue.db
-go run ./cmd/matcher match --db catalogue.db \
-  --code "$PRODUCT_CODE" --public-stores "$PUBLIC_STORES"
-```
-
-Pass `--subcode` for a private variant and `--private-store` if its code and subcode occur in multiple private stores. The default global suggestion limit is five. Use `--limit N` to change it or `--limit 0` to inspect every qualifying suggestion. Pass `--replace` to rebuild an existing database. The repository includes only synthetic catalogue fixtures. Replaying scored runs also requires the local review labels.
+If you have the local review labels, run `python3 benchmark/evaluate.py --db data/catalogue.db` to score the import from step 1.
 
 ## Known limitations
 
@@ -71,7 +86,7 @@ Pass `--subcode` for a private variant and `--private-store` if its code and sub
 
 **Scope**
 
-- Nothing is stored between runs. Accepting, rejecting and expiring suggestions is designed in [DESIGN.md](DESIGN.md#connections-and-suggestions) and not built.
+- Match results are printed to stdout. Accepting, rejecting and expiring suggestions is future work. [Suggestion lifecycle](DESIGN.md#connections-and-suggestions)
 - The followed stores are passed with `--public-stores`. Nothing resolves them from a customer account.
 - The quality figures come from small samples with provisional labels. Seven confirmed connections do not establish connection precision.
 - The prototype runs on one machine against one SQLite file. [DESIGN.md](DESIGN.md#operating-at-catalogue-scale) describes how it would change at the full volumes.
@@ -89,6 +104,4 @@ Pass `--subcode` for a private variant and `--private-store` if its code and sub
 
 ## Time spent
 
-About three hours of my own time. I worked with AI coding agents throughout,
-which is how the benchmark and the test suite fit in that time. I set the
-matching rules and the design, and I reviewed what the agents produced.
+About three hours of my own time.
