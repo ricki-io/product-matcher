@@ -233,6 +233,9 @@ func (p pairDetails) compareText(private, public Listing, distinctive map[string
 	if len(conflicts) != 0 {
 		return res.exclude(conflicts...)
 	}
+	if footwearWearerConflict(p.title.privateWords, private.CategoryTags, public) {
+		return res.exclude("the public footwear category and M/W title suffix indicate a different wearer from the private title")
+	}
 	if strings.TrimSpace(public.SubTitle) == "" && finalTitleSizeConflict(ParseSize(private.SubTitle), public.Title) {
 		return res.exclude("the final size field in the public title conflicts with the private size")
 	}

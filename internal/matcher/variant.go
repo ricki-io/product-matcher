@@ -35,6 +35,45 @@ func titleClassConflicts(a, b []string) []string {
 	return conflicts
 }
 
+// Some shoe catalogues suffix model names with M or W. Treat the suffix as
+// wearer evidence only when the public footwear category corroborates it.
+func footwearWearerConflict(privateWords []string, privateCategories string, public Listing) bool {
+	title := splitWords(Fold(public.Title))
+	if len(title) < 2 {
+		return false
+	}
+	var wearer string
+	switch title[len(title)-1] {
+	case "m":
+		wearer = "men"
+	case "w":
+		wearer = "women"
+	default:
+		return false
+	}
+	switch title[len(title)-2] {
+	case "size", "taille", "width", "largeur", "m", "w":
+		return false
+	}
+
+	category := TitleTokens(public.CategoryTags)
+	if oneClass(category, productTypes) != "shoe" || oneClass(category, genderLabels) != wearer {
+		return false
+	}
+	if containsAny(unisexWords, privateWords) || containsAny(unisexWords, title) ||
+		containsAny(unisexWords, category) || containsAny(unisexWords, TitleTokens(privateCategories)) {
+		return false
+	}
+	// A full wearer label in the public title takes precedence over a suffix.
+	for _, word := range title {
+		if label := genderLabels[word]; label != "" && label != wearer {
+			return false
+		}
+	}
+	privateWearer := oneClass(privateWords, genderLabels)
+	return privateWearer != "" && privateWearer != wearer
+}
+
 // Require a model-like word among the store's distinctive shared words. When
 // size is unconfirmed, a partial model name is too weak to put before a reviewer.
 func modelSupport(title TitleEvidence, distinctive map[string]bool) (anchored, complete bool) {
