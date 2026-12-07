@@ -1,0 +1,7 @@
+# Company data and generated databases never go into the repository.
+*.db
+*.zip
+/data/
+/benchmark/*.csv
+/matcher
+/.env
