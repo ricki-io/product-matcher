@@ -135,7 +135,7 @@ func Compare(private, public Listing, store StoreEvidence) Result {
 	conflicts := pair.variantConflicts(private, public, privateSize)
 	pair.sizeless = statesNoSize(private) && statesNoSize(public)
 	if !hasBarcode {
-		return pair.compareText(private, public, store.DistinctiveWords, conflicts)
+		return pair.compareText(private, public, store.DistinctiveWords, conflicts.reasons)
 	}
 	return pair.compareBarcode(shared, store, len(privateCodes) > 1 || len(publicCodes) > 1, conflicts)
 }
@@ -192,22 +192,22 @@ func (res Result) exclude(reasons ...string) Result {
 	return res
 }
 
-func (p *pairDetails) variantConflicts(private, public Listing, privateSize Size) []string {
-	variantConflicts := titleClassConflicts(p.title.privateWords, p.title.publicWords)
+func (p *pairDetails) variantConflicts(private, public Listing, privateSize Size) variantConflicts {
+	conflicts := titleClassConflicts(p.title.privateWords, p.title.publicWords)
 	if p.result.Evidence.Size != SizeConflict && titleSizeConflict(privateSize, public.Title) {
-		variantConflicts = append(variantConflicts, "the size stated in the public title conflicts with the private size")
+		conflicts.reasons = append(conflicts.reasons, "the size stated in the public title conflicts with the private size")
 	}
 	conflict, colours := compareColours(private, public)
 	p.result.Evidence.MatchedColourFamilies = colours
 	if conflict != nil {
 		p.result.Evidence.ColourConflict = conflict
-		variantConflicts = append(variantConflicts, fmt.Sprintf("stated colours differ (private %s, public %s)", conflict.Private, conflict.Public))
+		conflicts.reasons = append(conflicts.reasons, fmt.Sprintf("stated colours differ (private %s, public %s)", conflict.Private, conflict.Public))
 	}
 	if conflict := conflictingPacks(private, public); conflict != nil {
 		p.result.Evidence.PackConflict = conflict
-		variantConflicts = append(variantConflicts, fmt.Sprintf("pack quantities differ (%s): private %d, public %d", conflict.Unit, conflict.Private, conflict.Public))
+		conflicts.reasons = append(conflicts.reasons, fmt.Sprintf("pack quantities differ (%s): private %d, public %d", conflict.Unit, conflict.Private, conflict.Public))
 	}
-	return variantConflicts
+	return conflicts
 }
 
 func (p pairDetails) brandConfirmed() bool {
@@ -254,7 +254,7 @@ func (p pairDetails) compareText(private, public Listing, distinctive map[string
 	return res
 }
 
-func (p pairDetails) compareBarcode(shared SharedBarcode, store StoreEvidence, multipleExplicit bool, blockers []string) Result {
+func (p pairDetails) compareBarcode(shared SharedBarcode, store StoreEvidence, multipleExplicit bool, conflicts variantConflicts) Result {
 	res := p.result
 	size, brand := res.Evidence.Size, res.Evidence.Brand
 	group := store.BarcodeGroup
@@ -263,6 +263,12 @@ func (p pairDetails) compareBarcode(shared SharedBarcode, store StoreEvidence, m
 	res.Evidence.PrivateBarcodeKeys = shared.PrivateKeys
 	res.Evidence.PublicBarcodeKeys = shared.PublicKeys
 	res.Evidence.BarcodeGroup = &group
+	barcodeText := fmt.Sprintf("shared %s barcode %s (private %s, public %s); %s",
+		shared.Provenance, shared.GTIN, strings.Join(shared.PrivateKeys, "+"), strings.Join(shared.PublicKeys, "+"), group.describe())
+	if conflicts.typeAndWearer {
+		return res.exclude(append([]string{barcodeText}, conflicts.reasons...)...)
+	}
+	blockers := conflicts.reasons
 
 	explicit := shared.Provenance == ProvExplicit
 	groupSizeOK := group.passesSizeCheck()
@@ -275,8 +281,6 @@ func (p pairDetails) compareBarcode(shared SharedBarcode, store StoreEvidence, m
 			modelBlocker = "the store reuses this barcode and the titles do not confirm the same model"
 		}
 	}
-	barcodeText := fmt.Sprintf("shared %s barcode %s (private %s, public %s); %s",
-		shared.Provenance, shared.GTIN, strings.Join(shared.PrivateKeys, "+"), strings.Join(shared.PublicKeys, "+"), group.describe())
 	switch {
 	case explicit && groupSizeOK && modelBlocker == "":
 		res.barcodeRank = 3

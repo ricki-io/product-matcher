@@ -75,6 +75,32 @@ func TestReusedExplicitBarcodeRequiresMatchingModel(t *testing.T) {
 	}
 }
 
+func TestBarcodeWithConflictingProductTypeAndWearer(t *testing.T) {
+	private := privateGlove("XL")
+	private.Title = "Men's Ridge T-shirt"
+	for _, tt := range []struct {
+		title, key, size string
+		want             Decision
+	}{
+		{"Women's Ridge leggings", "EAN", "M", Excluded},
+		{"Women's Ridge leggings", "EAN_DEDUCTED", "XL", Excluded},
+		{"Men's Ridge leggings", "EAN", "XL", Suggestion},
+		{"Women's Ridge shirt", "EAN", "XL", Suggestion},
+		{"Ridge leggings", "EAN", "XL", Suggestion},
+		{"Women's unisex Ridge leggings", "EAN", "XL", Suggestion},
+		{"Men's and women's Ridge leggings", "EAN", "XL", Suggestion},
+		{"Women's Ridge shirt and leggings", "EAN", "XL", Suggestion},
+	} {
+		t.Run(tt.title+"/"+tt.key, func(t *testing.T) {
+			public := publicGlove(tt.size, Barcode{tt.key, gtinGloveXL})
+			public.Title = tt.title
+			if got := compare(private, public, oneListing); got.Decision != tt.want {
+				t.Fatalf("got %s, want %s: %v", got.Decision, tt.want, got.Reasons)
+			}
+		})
+	}
+}
+
 func TestCompare(t *testing.T) {
 	explicit := Barcode{"EAN", gtinGloveXL}
 	inferred := Barcode{"EAN_DEDUCTED", "0" + gtinGloveXL}

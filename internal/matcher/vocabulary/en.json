@@ -6,7 +6,7 @@
     "purple": ["purple"], "orange": ["orange"], "beige": ["beige"]
   },
   "product_types": {
-    "trousers": ["trousers", "jeans"], "shorts": ["shorts", "bermuda", "bermudas"],
+    "trousers": ["trousers", "jeans", "legging", "leggings"], "shorts": ["shorts", "bermuda", "bermudas"],
     "top": ["jersey", "shirt", "tshirt"], "shoe": ["sneakers", "shoe", "shoes"],
     "cap": ["cap"], "socks": ["socks"], "gloves": ["gloves"], "ball": ["ball"]
   },

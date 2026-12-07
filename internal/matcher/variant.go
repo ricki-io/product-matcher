@@ -19,19 +19,28 @@ func oneClass(words []string, classes map[string]string) string {
 	return class
 }
 
-func titleClassConflicts(a, b []string) []string {
-	var conflicts []string
-	check := func(label string, classes map[string]string) {
+type variantConflicts struct {
+	reasons       []string
+	typeAndWearer bool
+}
+
+func titleClassConflicts(a, b []string) variantConflicts {
+	var conflicts variantConflicts
+	check := func(label string, classes map[string]string) bool {
 		left, right := oneClass(a, classes), oneClass(b, classes)
 		if left != "" && right != "" && left != right {
-			conflicts = append(conflicts, label+": "+left+" / "+right)
+			conflicts.reasons = append(conflicts.reasons, label+": "+left+" / "+right)
+			return true
 		}
+		return false
 	}
 	check("different age groups", ageGroups)
+	var wearerConflict bool
 	if !containsAny(unisexWords, a) && !containsAny(unisexWords, b) {
-		check("different intended wearers", genderLabels)
+		wearerConflict = check("different intended wearers", genderLabels)
 	}
-	check("different product types", productTypes)
+	typeConflict := check("different product types", productTypes)
+	conflicts.typeAndWearer = typeConflict && wearerConflict
 	return conflicts
 }
 

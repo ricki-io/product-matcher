@@ -181,6 +181,22 @@ func TestBarcodeCollisionIsExcluded(t *testing.T) {
 	}
 }
 
+func TestBarcodeCollisionDoesNotDisplacePlausibleShirt(t *testing.T) {
+	cat, _ := importInline(t,
+		"10,TOP,,Summit Ridge shirt homme,XL,,#brand#=>Nordvik[|]EAN=>2000000000015,1\n",
+		"20,PANTS,,Pantalon femme,XL,,#brand#=>Nordvik[|]EAN=>2000000000015,1\n"+
+			"30,SHIRT,,Summit Ridge shirt homme,XL,,#brand#=>Nordvik,1\n")
+	out := match(t, cat, "TOP", 1, "20", "30")
+	if len(out.Connections) != 0 || ids(out.Suggestions) != "30/SHIRT/" || out.SuggestionsFound != 1 {
+		t.Fatalf("connections %s, suggestions %s (%d before limit)", ids(out.Connections), ids(out.Suggestions), out.SuggestionsFound)
+	}
+	collision := find(t, out.Excluded, "20/PANTS/")
+	reasons := strings.Join(collision.Reasons, " ")
+	if collision.Evidence.SharedGTIN != "02000000000015" || !strings.Contains(reasons, "different product types") || !strings.Contains(reasons, "different intended wearers") {
+		t.Fatalf("missing evidence for barcode collision: %+v", collision)
+	}
+}
+
 func TestUnfollowedStoresAreExcluded(t *testing.T) {
 	cat, _ := importFixtures(t, ImportOptions{})
 	// Store 40 has a listing that would connect, but it is not followed here.
