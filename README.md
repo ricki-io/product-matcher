@@ -16,11 +16,16 @@ docker build -t product-matcher .
 
 ### 1. Import the supplied ZIP into SQLite
 
-The archive is supplied separately. If you saved it somewhere other than `~/Downloads`, adjust the `cp` path. Leave the ZIP compressed.
+Place the supplied ZIP at **`data/use-case-data.zip`** relative to the repository root. Keep it zipped. If it’s in your Downloads folder, run the two commands below. Otherwise, adjust the source path in the `cp` command.
 
 ```sh
 mkdir -p data
 cp ~/Downloads/use-case-data.zip data/use-case-data.zip
+```
+
+Once the ZIP is in place, run the import from the repository root.
+
+```sh
 docker run --rm -v "$PWD/data:/work" product-matcher import \
   --zip /work/use-case-data.zip --db /work/catalogue.db
 ```
